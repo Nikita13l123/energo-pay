@@ -1,11 +1,19 @@
 package ru.coursework.energopay.billing;
 
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.*;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+import ru.coursework.energopay.billing.dto.request.ManualBillRequest;
+import ru.coursework.energopay.billing.dto.request.PaymentRequest;
+import ru.coursework.energopay.billing.dto.request.ReadingRequest;
+import ru.coursework.energopay.billing.dto.request.TariffRequest;
+import ru.coursework.energopay.billing.dto.response.AccountResponse;
+import ru.coursework.energopay.billing.dto.response.BillResponse;
+import ru.coursework.energopay.billing.dto.response.ClientResponse;
+import ru.coursework.energopay.billing.dto.response.PaymentResponse;
+import ru.coursework.energopay.billing.dto.response.ReadingResponse;
+import ru.coursework.energopay.billing.model.BillStatus;
 
-import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -18,65 +26,58 @@ public class BillingController {
         this.billing = billing;
     }
 
-    public record ReadingRequest(@Min(1) @Max(999999999) long value) {}
-    public record PaymentRequest(@NotNull Boolean simulateFailure) {}
-    public record TariffRequest(@NotNull @DecimalMin("0.01") @DecimalMax("99999.99") @Digits(integer = 5, fraction = 2) BigDecimal tariff) {}
-    public record ManualBillRequest(@Min(1) long userId, @NotBlank @Pattern(regexp = "\\d{4}-\\d{2}") String period,
-                                    @Min(1) @Max(999999999) long currentValue,
-                                    @NotNull @DecimalMin("0.01") @DecimalMax("99999.99") @Digits(integer = 5, fraction = 2) BigDecimal tariff) {}
-
     @GetMapping("/account")
-    public BillingService.Account account(Authentication auth) {
+    public AccountResponse account(Authentication auth) {
         return billing.account(billing.userId(auth.getName()));
     }
 
     @GetMapping("/readings")
-    public List<BillingService.Reading> readings(Authentication auth) {
+    public List<ReadingResponse> readings(Authentication auth) {
         return billing.readings(billing.userId(auth.getName()));
     }
 
     @PostMapping("/readings")
     @ResponseStatus(org.springframework.http.HttpStatus.CREATED)
-    public BillingService.Bill submitReading(Authentication auth, @Valid @RequestBody ReadingRequest body) {
+    public BillResponse submitReading(Authentication auth, @Valid @RequestBody ReadingRequest body) {
         return billing.submitReading(billing.userId(auth.getName()), body.value());
     }
 
     @GetMapping("/bills")
-    public List<BillingService.Bill> bills(Authentication auth, @RequestParam(required = false) String status,
-                                          @RequestParam(required = false) LocalDate from,
-                                          @RequestParam(required = false) LocalDate to) {
+    public List<BillResponse> bills(Authentication auth, @RequestParam(required = false) BillStatus status,
+                                    @RequestParam(required = false) LocalDate from,
+                                    @RequestParam(required = false) LocalDate to) {
         return billing.bills(billing.userId(auth.getName()), status, from, to);
     }
 
     @GetMapping("/bills/{id}")
-    public BillingService.Bill bill(Authentication auth, @PathVariable long id) {
+    public BillResponse bill(Authentication auth, @PathVariable long id) {
         return billing.bill(billing.userId(auth.getName()), id);
     }
 
     @PostMapping("/bills/{id}/payments")
     @ResponseStatus(org.springframework.http.HttpStatus.CREATED)
-    public BillingService.Payment pay(Authentication auth, @PathVariable long id, @Valid @RequestBody PaymentRequest body) {
+    public PaymentResponse pay(Authentication auth, @PathVariable long id, @Valid @RequestBody PaymentRequest body) {
         return billing.pay(billing.userId(auth.getName()), id, body.simulateFailure());
     }
 
     @GetMapping("/payments")
-    public List<BillingService.Payment> payments(Authentication auth) {
+    public List<PaymentResponse> payments(Authentication auth) {
         return billing.payments(billing.userId(auth.getName()));
     }
 
     @GetMapping("/staff/clients")
-    public List<BillingService.Client> clients() {
+    public List<ClientResponse> clients() {
         return billing.clients();
     }
 
     @GetMapping("/staff/bills")
-    public List<BillingService.Bill> clientBills(@RequestParam long userId) {
+    public List<BillResponse> clientBills(@RequestParam long userId) {
         return billing.bills(userId, null, null, null);
     }
 
     @PostMapping("/staff/bills")
     @ResponseStatus(org.springframework.http.HttpStatus.CREATED)
-    public BillingService.Bill manualBill(@Valid @RequestBody ManualBillRequest body) {
+    public BillResponse manualBill(@Valid @RequestBody ManualBillRequest body) {
         return billing.manualBill(body.userId(), body.period(), body.currentValue(), body.tariff());
     }
 

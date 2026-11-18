@@ -15,6 +15,7 @@ import org.springframework.security.web.context.HttpSessionSecurityContextReposi
 import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
+import ru.coursework.energopay.user.User;
 import ru.coursework.energopay.user.UserRepository;
 
 @Configuration
@@ -22,17 +23,19 @@ public class SecurityConfig {
     @Bean
     UserDetailsService userDetailsService(UserRepository users) {
         return email -> {
-            var user = users.findByEmailIgnoreCase(email)
+            User user = users.findByEmailIgnoreCase(email)
                     .orElseThrow(() -> new UsernameNotFoundException("Неверные данные для входа"));
-            return org.springframework.security.core.userdetails.User.withUsername(user.getEmail())
-                    .password(user.getPasswordHash()).roles(user.getRole().name())
+            return org.springframework.security.core.userdetails.User
+                    .withUsername(user.getEmail())
+                    .password(user.getPasswordHash())
+                    .roles(user.getRole().name())
                     .disabled(!user.isEnabled()).build();
         };
     }
 
     @Bean
-    AuthenticationManager authenticationManager(UserDetailsService users, PasswordEncoder encoder) {
-        var provider = new DaoAuthenticationProvider(users);
+    AuthenticationManager authenticationManager(UserDetailsService uds, PasswordEncoder encoder) {
+        DaoAuthenticationProvider provider = new DaoAuthenticationProvider(uds);
         provider.setPasswordEncoder(encoder);
         return new ProviderManager(provider);
     }

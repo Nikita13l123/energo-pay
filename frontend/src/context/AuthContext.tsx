@@ -1,12 +1,5 @@
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useState,
-  type ReactNode,
-} from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { api } from "../api/service";
-import { ApiError, errorMessage } from "../api/client";
 import type { Credentials, Registration, User } from "../types";
 
 interface AuthContextValue {
@@ -19,74 +12,44 @@ interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [attempt, setAttempt] = useState(0);
+  const [user, setUser] = useState<User | null>();
 
   useEffect(() => {
     const controller = new AbortController();
-    setLoading(true);
-    setError("");
-    api
-      .me(controller.signal)
-      .then((value) => {
-        if (!controller.signal.aborted) setUser(value);
-      })
-      .catch((error) => {
-        if (
-          !controller.signal.aborted &&
-          !(error instanceof ApiError && error.status === 401)
-        )
-          setError(errorMessage(error));
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setLoading(false);
-      });
-    const expire = () => setUser(null);
-    window.addEventListener("session-expired", expire);
+
+    api.me(controller.signal)
+      .then(setUser)
+      .catch(() => setUser(null));
+
+    const sessionExpired = () => setUser(null);
+    window.addEventListener("session-expired", sessionExpired);
+
     return () => {
       controller.abort();
-      window.removeEventListener("session-expired", expire);
+      window.removeEventListener("session-expired", sessionExpired);
     };
-  }, [attempt]);
+  }, []);
 
-  if (loading)
-    return (
-      <div className="auth-page" role="status">
-        Загрузка кабинета…
-      </div>
-    );
-  if (error)
-    return (
-      <div className="auth-page">
-        <div className="card empty" role="alert">
-          <p>{error}</p>
-          <button
-            className="btn primary"
-            onClick={() => setAttempt((value) => value + 1)}
-          >
-            Повторить
-          </button>
-        </div>
-      </div>
-    );
+  if (user === undefined) {
+    return <p className="page-width">Загрузка...</p>;
+  }
+
+  async function login(body: Credentials) {
+    setUser(await api.login(body));
+  }
+
+  async function register(body: Registration) {
+    await api.register(body);
+    await login(body);
+  }
+
+  async function logout() {
+    await api.logout();
+    setUser(null);
+  }
 
   return (
-    <AuthContext.Provider
-      value={{
-        user,
-        login: async (body) => setUser(await api.login(body)),
-        register: async (body) => {
-          await api.register(body);
-          setUser(await api.login(body));
-        },
-        logout: async () => {
-          await api.logout();
-          setUser(null);
-        },
-      }}
-    >
+    <AuthContext.Provider value={{ user, login, register, logout }}>
       {children}
     </AuthContext.Provider>
   );

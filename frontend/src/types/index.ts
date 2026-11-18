@@ -42,7 +42,7 @@ export interface Payment {
   id: number;
   billId: number;
   amount: number;
-  status: "SUCCESS" | "FAILED";
+  status: "PROCESSING" | "SUCCESS" | "FAILED";
   createdAt: string;
 }
 

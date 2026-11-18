@@ -89,6 +89,7 @@ export function PageTitle({
 const statuses = {
   PAID: ["Оплачен", "paid"],
   UNPAID: ["Ожидает оплаты", "unpaid"],
+  PROCESSING: ["В обработке", "processing"],
   SUCCESS: ["Успешно", "paid"],
   FAILED: ["Ошибка", "rejected"],
 } as const;

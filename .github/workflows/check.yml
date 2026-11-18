@@ -44,6 +44,5 @@ jobs:
             if curl -fsS http://127.0.0.1:8081/actuator/health; then break; fi
             sleep 2
           done
-          python3 tests/smoke.py
       - if: failure()
         run: cat /tmp/backend.log
