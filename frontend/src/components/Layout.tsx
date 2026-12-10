@@ -6,8 +6,8 @@ import { useAuth } from "../context/AuthContext";
 const clientLinks = [
   ["/", "Главная"],
   ["/readings", "Показания"],
-  ["/bills", "Счета"],
-  ["/payments", "Платежи"],
+  ["/bills", "Платежи"],
+  ["/payments", "История платежей"],
   ["/profile", "Профиль"],
 ] as const;
 

@@ -17,7 +17,7 @@ export function Dashboard() {
           <p>Текущий тариф: <b>{rub(account.data.tariff)} за кВт·ч</b></p>
           <p className="actions">
             <Link className="button-link" to="/readings">Передать показания</Link>
-            <Link className="button-link" to="/bills">Посмотреть счета</Link>
+            <Link className="button-link" to="/bills">Перейти к платежам</Link>
           </p>
         </section>
       )}

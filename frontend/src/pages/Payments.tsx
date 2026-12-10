@@ -42,6 +42,7 @@ export function BillTable({
                 {link ? (
                   <Link className="text-link" to={`/bills/${bill.id}`}>
                     № {bill.id}
+                    {bill.status === "UNPAID" && " · Оплатить"}
                   </Link>
                 ) : (
                   `№ ${bill.id}`
@@ -77,7 +78,7 @@ export function BillsPage() {
 
   return (
     <>
-      <PageTitle title="Счета" subtitle="Начисления по переданным показаниям" />
+      <PageTitle title="Платежи" subtitle="Просмотр и оплата выставленных счетов" />
       <div className="card filters">
         <label>
           Статус
@@ -211,7 +212,7 @@ export function BillPage() {
   return (
     <>
       <Link className="text-link" to="/bills">
-        ← Все счета
+        ← Платежи
       </Link>
       <PageTitle title={`Счёт № ${id}`} />
       <State {...bill} />

@@ -92,7 +92,7 @@ export function Readings() {
         <p role="status" className="success">
           Показания сохранены.{" "}
           <Link className="text-link" to={`/bills/${billId}`}>
-            Открыть счёт № {billId}
+            Оплатить счёт № {billId}
           </Link>
         </p>
       )}
